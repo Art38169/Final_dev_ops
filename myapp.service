@@ -1,0 +1,9 @@
+[Unit]
+Description=myapp
+After=network.target
+[Service]
+WorkingDirectory=/opt/myapp
+ExecStart=/usr/bin/node /opt/myapp/index.js
+Restart=always
+[Install]
+WantedBy=multi-user.target
