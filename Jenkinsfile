@@ -12,9 +12,11 @@ pipeline {
         stage('Target') {
           steps { sh '''
             O="-o StrictHostKeyChecking=no"
+            ssh $O laborant@target "command -v node || (curl -fsSL https://deb.nodesource.com/setup_24.x -o /tmp/ns.sh && sudo -E bash /tmp/ns.sh && sudo apt-get install -y nodejs)"
             tar czf app.tgz index.js node_modules myapp.service
             scp $O app.tgz laborant@target:/tmp/
-            ssh $O laborant@target "sudo mkdir -p /opt/myapp && sudo tar xzf /tmp/app.tgz -C /opt/myapp && sudo cp /opt/myapp/myapp.service /etc/systemd/system/ && sudo systemctl daemon-reload && sudo systemctl enable myapp && sudo systemctl restart myapp && sleep 2 && curl -s localhost:4444"
+            ssh $O laborant@target "sudo mkdir -p /opt/myapp && sudo tar xzf /tmp/app.tgz -C /opt/myapp && sudo cp /opt/myapp/myapp.service /etc/systemd/system/ && sudo systemctl daemon-reload && sudo systemctl enable myapp && sudo systemctl reset-failed myapp; sudo systemctl restart myapp"
+            for i in 1 2 3 4 5 6 7 8 9 10; do ssh $O laborant@target "curl -s localhost:4444" && exit 0; sleep 2; done; exit 1
           ''' }
         }
         stage('Docker') {
